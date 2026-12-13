@@ -2953,7 +2953,7 @@ function renderSharedWeightChart() {
   if(window._sharedCharts.w) try{window._sharedCharts.w.destroy();}catch(e){}
   window._sharedCharts.w = new Chart(fresh,{type:'line',data:{labels:entries.map(e=>fmtShort(e.date)),datasets:[
     {label:'Gewicht',data:wVals,borderColor:chartBlue,backgroundColor:chartWash(chartBlue),pointRadius:entries.length>60?1:3,tension:.3,fill:true,order:2},
-    {label:'Ø 7 Tage',data:maW,borderColor:chartAccent,borderWidth:2,pointRadius:0,tension:.4,fill:false,order:1,spanGaps:true}
+    {label:'Ø 7 Tage',data:maW,borderColor:chartAccent,borderWidth:3,borderDash:[7,4],pointRadius:0,tension:.4,fill:false,order:1,spanGaps:true}
   ]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},maxTicksLimit:10}}}}});
 }
 
@@ -4556,12 +4556,18 @@ function renderWeightChart(){
   const maVals = calcMA(pts.map(p=>p.val),7);
   const wash=chartWash(metricColor);
   const datasets=[
-    {label:'Trend Ø 7 Tage',data:maVals,borderColor:chartAccent,borderWidth:2,pointRadius:0,tension:.4,fill:false,borderDash:[],order:1,spanGaps:true}
+    {label:'Ø 7 Tage',data:maVals,borderColor:chartAccent,backgroundColor:chartAccent,borderWidth:3,pointRadius:0,tension:.4,fill:false,borderDash:[7,4],order:1,spanGaps:true}
   ];
   if(showWeightRaw){
     datasets.unshift({label:lmap[m],data:pts.map(p=>p.val),borderColor:metricColor,backgroundColor:wash,pointBackgroundColor:metricColor,pointRadius:pts.length>60?2:4,tension:.3,fill:true,order:2});
   }
-  wtChartI=new Chart(g('weightChart'),{type:'line',data:{labels:pts.map(p=>fmtShort(p.date)),datasets},options:{plugins:{legend:{display:true,labels:{font:{size:10},boxWidth:12,filter:item=>item.text&&item.text.includes('Trend')}}},scales:{x:{ticks:{font:{size:10},maxTicksLimit:10}}}}});
+  wtChartI=new Chart(g('weightChart'),{
+    type:'line',data:{labels:pts.map(p=>fmtShort(p.date)),datasets},
+    options:{
+      plugins:{legend:{display:true,reverse:true,labels:{font:{size:12},usePointStyle:false,boxWidth:23,boxHeight:1}}},
+      scales:{x:{ticks:{maxTicksLimit:10}}}
+    }
+  });
 }
 
 let korrelationChartI = null;
@@ -4614,7 +4620,7 @@ function renderKorrelationChart(){
   ];
   if(hasK) datasets.push({label:enoughForTrend(kRaw)?'Ø Kalorien':'Kalorien',data:kData,borderColor:chartOrange,backgroundColor:chartOrange,borderWidth:2.5,pointRadius:enoughForTrend(kRaw)?0:3,tension:.4,fill:false,order:2,yAxisID:'yK',spanGaps:true});
   if(hasS) datasets.push({label:enoughForTrend(sRaw)?'Ø Schritte':'Schritte',data:sData,borderColor:chartGreen,backgroundColor:chartGreen,borderWidth:3,pointRadius:enoughForTrend(sRaw)?0:4,pointHoverRadius:6,pointBackgroundColor:chartGreen,pointBorderColor:chartGreen,tension:.25,fill:false,order:1,yAxisID:'yS',spanGaps:true,clip:false});
-  if(showWeightRaw) datasets.push({label:'Gewicht (kg)',data:wVals,borderColor:()=>chartBlue()+'59',backgroundColor:()=>chartBlue()+'0b',pointRadius:0,tension:.3,fill:true,order:4,yAxisID:'yW'});
+  if(showWeightRaw) datasets.push({label:'Gewicht (kg)',data:wVals,borderColor:()=>chartBlue()+'a6',backgroundColor:()=>chartBlue()+'0b',borderWidth:1.5,borderDash:[4,4],pointRadius:0,tension:.3,fill:true,order:4,yAxisID:'yW'});
 
   korrelationChartI=new Chart(fresh,{
     type:'line',
@@ -4944,7 +4950,7 @@ function renderBPChart(){
   }
   if(currentBPView==='both'||currentBPView==='dia'){
     datasets.push({label:'Diastolisch',data:diaVals,borderColor:chartBlue,backgroundColor:'rgba(71,200,255,.06)',pointBackgroundColor:chartBlue,pointRadius:pRadius,tension:.3,fill:false,order:2});
-    datasets.push({label:'Trend Dia',data:maDia,borderColor:chartAccent,borderWidth:2,pointRadius:0,tension:.4,fill:false,order:1,spanGaps:true});
+    datasets.push({label:'Trend Dia',data:maDia,borderColor:chartAccent,borderWidth:2,borderDash:[5,4],pointRadius:0,tension:.4,fill:false,order:1,spanGaps:true});
   }
   bpChartI=new Chart(canvas,{type:'line',data:{labels,datasets},options:{
     plugins:{legend:{display:currentBPView==='both',labels:{font:{size:10},boxWidth:12,
@@ -6115,6 +6121,11 @@ function applyTheme(mode){
   for(const key of ['accent','accent2','accent3','accent4','purple','orange','muted','text','hairline','card']){
     chartPalette[key]=style.getPropertyValue('--'+key).trim();
   }
+  // Keep the warm UI colors separate from the higher-contrast chart series.
+  if(mode==='beige') Object.assign(chartPalette,{
+    accent:'#b42160',accent2:'#b63c14',accent3:'#0076b5',accent4:'#00775b',
+    purple:'#6746bf',orange:'#b34d00',muted:'#50493d',hairline:'#dfd7c7'
+  });
   setChartTheme();
 }
 loadTheme();
